@@ -1,0 +1,92 @@
+name: YAML Student Test - File and Directory Validation
+on:
+  - pull_request
+jobs:
+  run-autograding-tests:
+    runs-on: ubuntu-cloud-runner
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+      - id: test1
+        name: Check README.md exists
+        uses: https://gitverse.ru/art/autograding-io-grader@v2
+        with:
+          test-name: README.md File Check
+          command: test -f README.md && echo "README.md exists"
+          expected-output: README.md exists
+          comparison-method: exact
+          timeout: 10
+          max score: 1
+      - id: test2
+        name: Check src directory exists
+        uses: https://gitverse.ru/art/autograding-io-grader@v2
+        with:
+          test-name: src Directory Check
+          command: test -d src && echo "src directory exists"
+          expected-output: src directory exists
+          comparison-method: exact
+          timeout: 10
+          max score: 1
+      - id: test3
+        name: Check Hello World program
+        uses: https://gitverse.ru/art/autograding-io-grader@v2
+        with:
+          test-name: Hello World Program Check
+          command: |
+            if [ -f "src/hello.py" ]; then
+              python3 src/hello.py
+            elif [ -f "src/hello.js" ]; then
+              node src/hello.js
+            elif [ -f "src/hello.sh" ]; then
+              bash src/hello.sh
+            else
+              echo "No hello program found"
+            fi
+          expected-output: Hello world
+          comparison-method: contains
+          timeout: 10
+          max score: 1
+      - id: test4
+        name: Check YAML template completion
+        uses: https://gitverse.ru/art/autograding-io-grader@v2
+        with:
+          test-name: YAML Template Validation
+          command: >
+            # Check if student_template.yml exists and has been modified
+
+            if [ ! -f "student_template.yml" ]; then
+              echo "student_template.yml not found"
+              exit 1
+            fi
+
+
+            # Check if all test commands are filled with actual commands
+
+            for i in 1 2 3; do
+              TEST_CMD=$(grep -A 5 "id: test$i" "student_template.yml" | grep "command:" | head -1 | sed 's/command: *//' | sed 's/#.*//' | tr -d '\n' | sed 's/^[ \t]*//' | sed 's/[ \t]*$//')
+              if [ -z "$TEST_CMD" ]; then
+                echo "Test $i command is empty"
+                exit 1
+              fi
+              # Check if command looks like a real command (not just "command:" or comments)
+              if echo "$TEST_CMD" | grep -q "^[[:space:]]*$"; then
+                echo "Test $i command is empty or contains only whitespace"
+                exit 1
+              fi
+            done
+
+
+            echo "All YAML template commands correctly filled"
+          expected-output: All YAML template commands correctly filled
+          comparison-method: exact
+          timeout: 10
+          max score: 2
+      - name: Autograding Reporter
+        uses: https://gitverse.ru/art/autograding-grading-reporter@v2
+        env:
+          TEST1_RESULTS: ${{steps.test1.outputs.result}}
+          TEST2_RESULTS: ${{steps.test2.outputs.result}}
+          TEST3_RESULTS: ${{steps.test3.outputs.result}}
+          TEST4_RESULTS: ${{steps.test4.outputs.result}}
+        with:
+          runners: test1,test2,test3,test4
