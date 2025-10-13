@@ -17,6 +17,7 @@ jobs:
           comparison-method: exact
           timeout: 10
           max score: 1
+
       - id: test2
         name: Check src directory exists
         uses: https://gitverse.ru/art/autograding-io-grader@v2
@@ -27,6 +28,7 @@ jobs:
           comparison-method: exact
           timeout: 10
           max score: 1
+
       - id: test3
         name: Check Hello World program
         uses: https://gitverse.ru/art/autograding-io-grader@v2
@@ -46,6 +48,7 @@ jobs:
           comparison-method: contains
           timeout: 10
           max score: 1
+
       - id: test4
         name: Check YAML template completion
         uses: https://gitverse.ru/art/autograding-io-grader@v2
@@ -81,6 +84,7 @@ jobs:
           comparison-method: exact
           timeout: 10
           max score: 2
+          
       - name: Autograding Reporter
         uses: https://gitverse.ru/art/autograding-grading-reporter@v2
         env:
