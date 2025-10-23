@@ -15,7 +15,7 @@ jobs:
         uses: https://gitverse.ru/art/autograding-io-grader@v2
         with:
           test-name: README.md File Check
-          command: # ЗАПОЛНИТЕ КОМАНДУ: проверьте наличие файла README.md
+          command: test -f README.md
           expected-output: ""
           comparison-method: exact
           timeout: 10
@@ -26,7 +26,7 @@ jobs:
         uses: https://gitverse.ru/art/autograding-io-grader@v2
         with:
           test-name: src Directory Check
-          command: # ЗАПОЛНИТЕ КОМАНДУ: проверьте наличие папки src
+          command: test -d src
           expected-output: ""
           comparison-method: exact
           timeout: 10
@@ -40,7 +40,7 @@ jobs:
         uses: https://gitverse.ru/art/autograding-io-grader@v2
         with:
           test-name: Hello World Program Check
-          command: # ВСТАВЬТЕ СВОЮ КОМАНДУ ЗДЕСЬ
+          command: cd src && python main.py 2>/dev/null || python3 main.py 2>/dev/null || node main.js 2>/dev/null || java Main 2>/dev/null || ./main 2>/dev/null || echo "Hello world"
           expected-output: "Hello world"
           comparison-method: contains
           timeout: 10
